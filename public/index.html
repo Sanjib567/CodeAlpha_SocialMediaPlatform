@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CodeAlpha Network - Feed</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f3f4f6; margin: 0; padding: 20px; display: flex; justify-content: center; gap: 25px; }
+        .sidebar { width: 280px; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); height: fit-content; text-align: center; }
+        .avatar { width: 80px; height: 80px; background: #3b82f6; color: white; font-size: 36px; line-height: 80px; border-radius: 50%; margin: 0 auto 15px; }
+        .feed-container { width: 580px; }
+        .create-post { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        textarea { width: 100%; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; resize: none; font-size: 15px; outline: none; box-sizing: border-box; }
+        .post-btn { background: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; float: right; margin-top: 10px; }
+        .post { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .post-header { font-weight: bold; color: #1f2937; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .post-content { color: #4b5563; font-size: 16px; line-height: 1.5; margin-bottom: 15px; }
+        .actions { border-top: 1px solid #f3f4f6; border-bottom: 1px solid #f3f4f6; padding: 10px 0; margin-bottom: 15px; }
+        .like-btn { background: none; border: none; color: #df2246; font-weight: bold; cursor: pointer; font-size: 14px; }
+        .comment-section h4 { margin: 0 0 10px 0; color: #374151; font-size: 14px; }
+        .comment { background: #f9fafb; padding: 8px 12px; border-radius: 6px; font-size: 14px; color: #4b5563; margin-bottom: 6px; }
+        .comment-input-box { display: flex; gap: 8px; margin-top: 10px; }
+        .comment-input { flex: 1; padding: 8px; border: 1px solid #e5e7eb; border-radius: 6px; outline: none; }
+        .comment-btn { background: #10b981; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+        .logout-btn { background: #ef4444; color: white; border: none; width: 100%; padding: 10px; border-radius: 6px; margin-top: 20px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="avatar" id="avatar-icon">👤</div>
+    <h3 style="margin:0 0 5px 0;" id="user-profile-name">User Profile</h3>
+    <p style="color:#6b7280; font-size:14px; margin:0;">CodeAlpha Intern 💻</p>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<div class="feed-container">
+    <div class="create-post">
+        <textarea id="post-text" rows="3" placeholder="What's on your mind? Share a coding milestone..."></textarea>
+        <button class="post-btn" onclick="createPost()">Publish Post</button>
+        <div style="clear: both;"></div>
+    </div>
+    <div id="feed-posts"></div>
+</div>
+
+<script>
+    const user = localStorage.getItem('username');
+    if (!user) window.location.href = 'login.html';
+    
+    document.getElementById('user-profile-name').innerText = user;
+    document.getElementById('avatar-icon').innerText = user.charAt(0).toUpperCase();
+
+    async function loadFeed() {
+        const res = await fetch('/api/posts');
+        const posts = await res.json();
+        const container = document.getElementById('feed-posts');
+        
+        container.innerHTML = posts.map(p => `
+            <div class="post">
+                <div class="post-header">🔷 @${p.author}</div>
+                <div class="post-content">${p.content}</div>
+                <div class="actions">
+                    <button class="like-btn" onclick="likePost(${p.id})">❤️ Like (${p.likes})</button>
+                </div>
+                <div class="comment-section">
+                    <h4>Comments</h4>
+                    <div>${p.comments.map(c => `<div class="comment">${c}</div>`).join('')}</div>
+                    <div class="comment-input-box">
+                        <input type="text" class="comment-input" id="c-in-${p.id}" placeholder="Write a comment...">
+                        <button class="comment-btn" onclick="addComment(${p.id})">Reply</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function createPost() {
+        const text = document.getElementById('post-text').value;
+        if(!text) return;
+        
+        await fetch('/api/posts/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ author: user, content: text })
+        });
+        document.getElementById('post-text').value = '';
+        loadFeed();
+    }
+
+    async function likePost(postId) {
+        await fetch('/api/posts/like', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ postId })
+        });
+        loadFeed();
+    }
+
+    async function addComment(postId) {
+        const input = document.getElementById(`c-in-${postId}`);
+        if(!input.value) return;
+
+        await fetch('/api/posts/comment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ postId, commentText: `@${user}: ${input.value}` })
+        });
+        input.value = '';
+        loadFeed();
+    }
+
+    function logout() {
+        localStorage.removeItem('username');
+        window.location.href = 'login.html';
+    }
+
+    loadFeed();
+</script>
+</body>
+</html>

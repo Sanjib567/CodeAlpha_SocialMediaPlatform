@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeAlpha Network - Gateway</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #111827, #1f2937, #111827); position: relative; }
+        .box { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); padding: 40px 30px; border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.1); width: 360px; transition: transform 0.3s; }
+        .box:hover { transform: translateY(-5px); }
+        h2 { text-align: center; color: #fff; margin-bottom: 25px; font-size: 26px; }
+        input { width: 100%; padding: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; color: #fff; outline: none; margin-bottom: 20px; }
+        input:focus { border-color: #3b82f6; background: rgba(255, 255, 255, 0.1); }
+        button { width: 100%; padding: 14px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        button:hover { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+        .toggle { text-align: center; margin-top: 20px; font-size: 14px; color: rgba(255, 255, 255, 0.6); cursor: pointer; }
+        .toggle:hover { color: #3b82f6; text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2 id="title">Social Portal</h2>
+    <form id="auth-form">
+        <input type="text" id="username" placeholder="Username" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button type="submit" id="btn">Sign In</button>
+    </form>
+    <div class="toggle" id="toggle-link">New to the platform? Join here</div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
